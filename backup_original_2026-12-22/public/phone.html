@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EQE 350 Telefon Bağlantısı • MBUX Kumanda</title>
+  <link rel="stylesheet" href="/phone.css" />
+</head>
+<body>
+  <div class="ph-app">
+    <header class="ph-header">
+      <div class="ph-brand">
+        <span class="ph-dot" id="conn-dot"></span>
+        <div>
+          <h1>EQE 350 • MBUX</h1>
+          <div class="ph-sub" id="conn-label">Bağlanıyor...</div>
+        </div>
+      </div>
+      <div class="ph-plate">34 MS 5467</div>
+    </header>
+
+    <section class="ph-card ph-telemetry">
+      <div><span class="ph-k">HIZ</span><strong id="car-speed">0 km/sa</strong></div>
+      <div><span class="ph-k">BATARYA</span><strong id="car-batt">96%</strong></div>
+      <div class="ph-road"><span class="ph-k">KONUM</span><strong id="car-road">Üsküdar</strong></div>
+    </section>
+
+    <div id="global-alert" class="ph-alert hidden"></div>
+
+    <!-- Pairing Controls -->
+    <section class="ph-card">
+      <div class="ph-row-between">
+        <div>
+          <div class="ph-section-title">BAĞLANTI DURUMU</div>
+          <div class="ph-small" id="session-label">Kod: ------</div>
+        </div>
+        <div class="ph-btn-group">
+          <button id="btn-reconnect" class="ph-btn">Yeniden Bağlan</button>
+          <button id="btn-disconnect" class="ph-btn ph-danger">Kes</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube Control -->
+    <section class="ph-card">
+      <div class="ph-section-title">YOUTUBE OYNATICI (ARAÇ EKRANI)</div>
+      <div class="ph-input-row">
+        <input id="yt-url" type="url" inputmode="url" placeholder="YouTube bağlantısı yapıştır..." autocomplete="off" />
+        <button id="btn-yt-send" class="ph-btn ph-primary">Gönder</button>
+      </div>
+      <div class="ph-now-line" id="now-playing">Oynatılan içerik yok</div>
+      <div class="ph-controls">
+        <button id="btn-toggle" class="ph-btn">▶ / ⏸</button>
+        <button id="btn-mute" class="ph-btn">🔊 Sessiz</button>
+        <button id="btn-fs" class="ph-btn">⛶ Tam Ekran</button>
+      </div>
+      <div class="ph-vol-row">
+        <span>Ses</span>
+        <input id="vol-slider" type="range" min="0" max="100" value="75" />
+        <strong id="vol-pct">75%</strong>
+      </div>
+    </section>
+
+    <!-- Wi-Fi Audio File Transfer (works on HTTP & HTTPS on iOS/Android) -->
+    <section class="ph-card">
+      <div class="ph-section-title">MÜZİK DOSYASI AKTAR (WI-FI • HTTP/HTTPS)</div>
+      <p class="ph-small">Telefondaki MP3, M4A, WAV, OGG veya AAC dosyasını mikrofon izni gerekmeden doğrudan araç hoparlörlerinden çalın.</p>
+      <label class="ph-file-btn">
+        <span>📁 Telefondan Ses Dosyası Seç</span>
+        <input id="audio-file" type="file" accept="audio/*" hidden />
+      </label>
+      <div id="upload-status" class="ph-small"></div>
+      <div id="track-controls" class="ph-track-controls hidden">
+        <div class="ph-row-between">
+          <span class="ph-small" id="track-name">---</span>
+          <button id="btn-track-clear" class="ph-btn ph-danger">Kaldır</button>
+        </div>
+        <div class="ph-vol-row">
+          <span id="track-cur">0:00</span>
+          <input id="track-seek" type="range" min="0" max="100" value="0" />
+          <span id="track-dur">0:00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WebRTC Live Audio Streaming -->
+    <section class="ph-card">
+      <div class="ph-row-between">
+        <div class="ph-section-title">CANLI SES AKTARIMI (WEBRTC)</div>
+        <span class="ph-badge" id="rtc-badge">Kapalı</span>
+      </div>
+      <div id="rtc-env-note" class="ph-alert ph-warn hidden"></div>
+      <p class="ph-small">
+        Düşük gecikmeli canlı ses aktarımı için telefon mikrofonu veya (desteklenen tarayıcılarda) sekme/cihaz sesi izni istenir.
+      </p>
+      <div class="ph-btn-group">
+        <button id="btn-rtc-mic" class="ph-btn ph-primary">🎙 Mikrofon / Canlı Ses Başlat</button>
+        <button id="btn-rtc-display" class="ph-btn hidden">📲 Ekran / Sekme Sesi</button>
+        <button id="btn-rtc-mute" class="ph-btn hidden">Sessize Al</button>
+        <button id="btn-rtc-stop" class="ph-btn ph-danger hidden">Durdur</button>
+      </div>
+      <div class="ph-meter-wrap">
+        <div class="ph-meter-bar" id="rtc-meter"></div>
+      </div>
+      <div id="rtc-status-text" class="ph-small">Hazır.</div>
+    </section>
+
+    <!-- Honest Bluetooth Note -->
+    <section class="ph-card ph-info-card">
+      <div class="ph-section-title">BLUETOOTH SES HAKKINDA</div>
+      <p class="ph-small">
+        Mobil web tarayıcıları <strong>Bluetooth A2DP/HFP ses profilini</strong> desteklemez (Web Bluetooth API yalnızca BLE sensörler içindir).
+        Gerçek Bluetooth telefon sesi için yerel Android/iOS uygulaması veya bilgisayarın işletim sistemi Bluetooth ses alıcısı gerekir.
+        Bu sayfadaki <strong>Wi-Fi Müzik Aktarımı</strong> ve <strong>WebRTC</strong> şu an tarayıcıda gerçekten çalışan en iyi kablosuz alternatiftir.
+      </p>
+    </section>
+  </div>
+
+  <script type="module" src="/phone.js"></script>
+</body>
+</html>

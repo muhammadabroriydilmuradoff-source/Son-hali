@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Üsküdar – Şile 3D Sürüş Simülasyonu | Mercedes-Benz EQE 350</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1322'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M32 10v22l19 11M32 32L13 43' stroke='%23e2e8f0' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-CUMYLcdU.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-vendor-CgaQUe9w.js">
+  <link rel="modulepreload" crossorigin href="./assets/world-XdSASgNq.js">
+  <link rel="modulepreload" crossorigin href="./assets/missions-Ct05FW21.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CH6nnTGC.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="sim-canvas"></canvas>
+
+    <!-- Loading Overlay with Progress Indicator -->
+    <div id="loading-overlay" class="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="brand-badge">
+          <span class="badge-dot"></span>
+          <span>EQE 350 &bull; ÜSKÜDAR – ŞİLE</span>
+        </div>
+        <div class="loading-title">Simülasyon Hazırlanıyor</div>
+        <div class="loading-track">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+        <div class="loading-meta">
+          <span id="loading-status">Rota verisi indiriliyor...</span>
+          <span id="loading-pct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="start-screen" class="start-screen">
+      <div class="start-top-bar">
+        <div class="brand-badge">
+          <span class="badge-dot"></span>
+          <span>AGY İSTANBUL SÜRÜŞ SİMÜLASYONU</span>
+        </div>
+        <div class="data-badge" id="route-data-badge">
+          OSM / OSRM Gerçek Yol Ağı &bull; SRTM Yükseklik Verisi
+        </div>
+      </div>
+
+      <div class="start-content">
+        <div class="vehicle-card">
+          <div class="vehicle-kicker">ELEKTRİKLİ SEDAN &bull; GERÇEK ZAMANLI 3D</div>
+          <h1>Mercedes-Benz EQE 350</h1>
+          <div class="plate-preview">
+            <span class="plate-tr">TR</span>
+            <span class="plate-text">34 MS 5467</span>
+          </div>
+          <p class="route-summary">
+            <strong>Üsküdar Meydanı</strong>'ndan başlayarak <strong>Çamlıca (Kısıklı)</strong>,
+            <strong>Ümraniye</strong>, <strong>Alemdağ</strong> ve <strong>D020 Şile Yolu</strong>
+            üzerinden <strong>Şile Merkez</strong>'e uzanan doğrulanmış gerçek güzergâh.
+          </p>
+
+          <div class="route-stats-grid" id="start-route-stats">
+            <div class="stat-pill">
+              <span class="stat-label">TOPLAM MESAFE</span>
+              <span class="stat-val" id="stat-distance">69.2 km</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">BAŞLANGIÇ</span>
+              <span class="stat-val">Üsküdar Meydanı</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">VARIŞ</span>
+              <span class="stat-val">Şile Merkez</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">BATARYA</span>
+              <span class="stat-val">%96 &bull; 560 km</span>
+            </div>
+          </div>
+
+          <div class="controls-hint-row">
+            <span><kbd>W</kbd> Gaz</span>
+            <span><kbd>S</kbd> Fren / Geri</span>
+            <span><kbd>A</kbd><kbd>D</kbd> Direksiyon</span>
+            <span><kbd>Space</kbd> El Freni</span>
+            <span><kbd>C</kbd> Kamera</span>
+            <span><kbd>L</kbd> Far</span>
+            <span><kbd>Q</kbd><kbd>E</kbd> Sinyal</span>
+            <span><kbd>T</kbd> Hava</span>
+            <span><kbd>U</kbd> MBUX</span>
+            <span><kbd>R</kbd> Sıfırla</span>
+          </div>
+
+          <div class="start-actions">
+            <button id="btn-start-drive" class="btn-primary">
+              Sürüşe Başla
+            </button>
+            <button id="btn-toggle-fullscreen" class="btn-secondary" title="Tam Ekran">
+              Tam Ekran
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-footer">
+        <span>Güzergâh durakları: Üsküdar &rarr; Kısıklı / Çamlıca &rarr; Ümraniye &rarr; Alemdağ &rarr; Ömerli &rarr; Şile</span>
+        <span class="honesty-note">Yol geometrisi ve kavşaklar OSRM/OpenStreetMap verisidir; eksik bina/çevre detayları bölgesel siluet olarak modellenmiştir.</span>
+      </div>
+    </div>
+
+    <!-- Minimal In-Drive HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top slim bar: current road, next region, minimap & quick controls -->
+      <div class="hud-top">
+        <div class="hud-nav-pill">
+          <div class="nav-loc-row">
+            <span class="nav-dot"></span>
+            <span id="hud-road-name">Hakimiyeti Milliye Caddesi</span>
+            <span class="nav-sep">&bull;</span>
+            <span id="hud-region-name" class="nav-region">Üsküdar Meydanı</span>
+          </div>
+          <div class="nav-sub-row">
+            <span id="hud-road-meta">2 Şerit &bull; 50 km/sa sınırı</span>
+            <span class="nav-sep">&bull;</span>
+            <span id="hud-remaining">Kalan: 69.2 km</span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="hud-clock-pill">
+            <span id="hud-time">14:23</span>
+            <span class="hud-cam-tag" id="hud-cam-name">Takip Kamerası</span>
+          </div>
+          <button id="hud-weather-btn" class="hud-mini-btn" title="Hava / Zaman Değiştir (T)">☀ Gündüz</button>
+          <button id="hud-lights-btn" class="hud-mini-btn active-btn" title="Farları Değiştir (L)">Far: Kısa</button>
+          <button id="hud-mbux-btn" class="hud-mini-btn" title="Araç İçi Multimedya & Telefon (U)">♪ MBUX</button>
+          <button id="hud-teleport-btn" class="hud-mini-btn" title="Bölgeye Atla">Bölge Seç</button>
+          <button id="hud-fullscreen-btn" class="hud-mini-btn" title="Tam Ekran">⛶</button>
+          <button id="hud-menu-btn" class="hud-mini-btn" title="Başlangıç Ekranı">Menü</button>
+        </div>
+      </div>
+
+      <!-- Optional quick jump drawer (hidden by default so driving view stays unobstructed) -->
+      <div id="jump-menu" class="jump-menu hidden">
+        <div class="jump-title">Güzergâh Noktasına Git</div>
+        <div class="jump-list" id="jump-list"></div>
+      </div>
+
+      <!-- Compact Mini-Map (bottom-left) -->
+      <div class="hud-minimap-wrap">
+        <canvas id="minimap-canvas" width="164" height="164"></canvas>
+        <div class="minimap-label" id="minimap-elev">Rakım: 12 m</div>
+      </div>
+
+      <!-- Mercedes MBUX-inspired compact driver instrument cluster (bottom-center/right) -->
+      <div class="hud-cluster">
+        <div class="cluster-speed-block">
+          <div class="speed-value" id="hud-speed">0</div>
+          <div class="speed-unit">km/sa</div>
+        </div>
+
+        <div class="cluster-divider"></div>
+
+        <div class="cluster-gear-block">
+          <div class="gear-strip" id="hud-gears">
+            <span data-gear="P">P</span>
+            <span data-gear="R">R</span>
+            <span data-gear="N">N</span>
+            <span data-gear="D" class="active">D</span>
+          </div>
+          <div class="handbrake-badge hidden" id="hud-handbrake">EL FRENİ</div>
+        </div>
+
+        <div class="cluster-divider"></div>
+
+        <div class="cluster-metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">BATARYA</span>
+            <span class="metric-val" id="hud-battery">96.0%</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">MENZİL</span>
+            <span class="metric-val" id="hud-range">560 km</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">TÜKETİM</span>
+            <span class="metric-val" id="hud-consumption">0.0 kWh/100</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">MESAFE</span>
+            <span class="metric-val" id="hud-distance">0.00 km</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">SÜRE</span>
+            <span class="metric-val" id="hud-duration">00:00</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">TRAFİK</span>
+            <span class="metric-val" id="hud-traffic-light">Yeşil</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.body.innerHTML =
+        '<div style="font-family:Segoe UI,sans-serif;max-width:560px;margin:60px auto;padding:28px;border-radius:16px;background:#0f172a;color:#f8fafc;border:1px solid #334155;line-height:1.6;">' +
+        '<h2 style="margin:0 0 12px;color:#38bdf8;">Simülasyonu Yerel Sunucu Üzerinden Açın</h2>' +
+        '<p>Tarayıcı güvenlik kuralları gereği 3D WebGL modülleri doğrudan <code>file://</code> ile açılamaz.</p>' +
+        '<p>1. Tarayıcınızın adres çubuğuna <a href="http://127.0.0.1:5173" style="color:#60a5fa;font-weight:bold;">http://127.0.0.1:5173</a> yazın.<br>' +
+        '2. Veya proje klasöründeki <strong>Simulasyonu_Baslat.bat</strong> dosyasına çift tıklayın.</p>' +
+        '</div>';
+    }
+  </script>
+</body>
+</html>
